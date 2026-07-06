@@ -1,0 +1,35 @@
+A - Payment Screen Problems
+    Security:
+        * CVV missing, required by most vendors to validate CC
+        * No displayed certificates for data security, typically a lock or PCI/SOC icon.
+        * Transaction currency is not specified. 
+    Usability:
+        * It's 2026, if I have to select a year from a dropdown I'm taking my business elsewhere. Make expiration a pair of validated number-input fields.
+        * MI instead of "middle name" requires the user to think, should be changed to the full text. 
+        * MI box is tiny, either make it the same size or turn it into a clickable + sign that whooshs into a text field.
+        * The company is said to be "global" but does not have a country field.
+        * Adding a country field will require a slew of validations and dynamic behaviors for city and state/province, I won't go into this but can happily expand on the topic.
+        * Continue should be grayed out until all required fields are filled and validated. If the page is static and requires validations to run async then at least make it greyed until a value is in each field.
+    Performance (quite hard to analyze on just an image of a form, will write answer as list of things to take note of when developing the behavior):
+        * Make sure to batch validation on fields like postal code and city either on submition of the form or with a debounce to avoid checking incomplete inputs. example: a -> ak -> akk -> akko 
+        * Changing card type should validate the card number (if exists) with the newly selected vendor.
+        * Validate expired cards on input of both fields.
+
+B - Test Cases:
+    * "Always test the happy path" - Sun Tzu
+
+    * Swap to invalid CC number
+        - Input valid Visa number that is also an **IN**valid MasterCard number.
+        - Change card type field to MasterCard.
+        - Fill in rest of form and submit.
+        - Expect invalid CC number.
+    
+    * Duplicate Transaction via double clicking continue.
+        - Fill in form with valid data.
+        - Double click the continue button.
+        - Expect the button's onClick to change button to disabled. 
+
+C - Most Severe Bug Solution:
+    * The missing CVV is a critical component of a payment screen. Other than noting it's absence there isn't much to say so we will address another bug.
+    * Add a country field for the card holder. State and city should be disabled until a country is selected, and changing the country should clear the city and state fields. example: stale "Alabama, Tel Aviv" data.
+
